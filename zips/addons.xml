@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addons>
+<addon id="repository.suggestsearch" name="Ethan's Repo" version="1.0.0" provider-name="ethanpc1">
+  <requires>
+    <import addon="xbmc.addon" version="12.0.0"/>
+  </requires>
+  <extension point="xbmc.addon.repository" name="Ethan's Repo">
+    <dir>
+      <info compressed="false">https://ethanpc1.github.io/zips/addons.xml</info>
+      <checksum>https://ethanpc1.github.io/zips/addons.xml.md5</checksum>
+      <datadir zip="true">https://ethanpc1.github.io/zips/</datadir>
+    </dir>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Ethan's add-on repository</summary>
+    <description lang="en_GB">Install this once to get Suggest Search and its updates on this device.</description>
+    <platform>all</platform>
+  </extension>
+</addon>
+<addon id="script.suggestsearch" name="Suggest Search" version="0.4.0" provider-name="ethanpc1">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.service" library="service.py" start="login"/>
+  <extension point="xbmc.python.script" library="pick.py">
+    <provides>executable</provides>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en_GB">Search suggestions whenever the Kodi keyboard opens</summary>
+    <description lang="en_GB">Runs in the background. When the on-screen keyboard opens (for example in a video addon's search), it suggests movie and TV titles as you type. Click or tap a suggestion, or press F5 / the red button and use up/down and select; F1-F4 / green-yellow-blue pick one directly. The chosen title is typed into the keyboard for you.</description>
+    <platform>all</platform>
+    <license>MIT</license>
+  </extension>
+</addon>
+</addons>
