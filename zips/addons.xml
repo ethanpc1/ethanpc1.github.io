@@ -17,7 +17,7 @@
     <platform>all</platform>
   </extension>
 </addon>
-<addon id="script.suggestsearch" name="Suggest Search" version="0.4.0" provider-name="ethanpc1">
+<addon id="script.suggestsearch" name="Suggest Search" version="0.5.1" provider-name="ethanpc1">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -27,7 +27,7 @@
   </extension>
   <extension point="xbmc.addon.metadata">
     <summary lang="en_GB">Search suggestions whenever the Kodi keyboard opens</summary>
-    <description lang="en_GB">Runs in the background. When the on-screen keyboard opens (for example in a video addon's search), it suggests movie and TV titles as you type. Click or tap a suggestion, or press F5 / the red button and use up/down and select; F1-F4 / green-yellow-blue pick one directly. The chosen title is typed into the keyboard for you.</description>
+    <description lang="en_GB">Runs in the background. When the on-screen keyboard opens (for example in a video addon's search), it suggests movie and TV titles as you type. Click or tap a suggestion, or press Menu / Play-Pause (F5 / red) on a remote to choose from a list; F1-F4 / green-yellow-blue pick one directly. The chosen title is typed into the keyboard for you.</description>
     <platform>all</platform>
     <license>MIT</license>
   </extension>
