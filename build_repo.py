@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
-"""Build a Kodi repository from the add-ons in ./addons-src.
+"""Build a Kodi repository (served from GitHub Pages) from the add-ons in ./addons-src.
 
-Usage:   python build_repo.py <github_user> <repo_name> [branch]
-Example: python build_repo.py janedoe kodi-addons main
+Usage:   python build_repo.py <base_url> [provider_name]
+Example: python build_repo.py https://ethanpc1.github.io ethanpc1
 
-Creates/updates ./zips (addons.xml, addons.xml.md5 and one zip per add-on version).
-Commit and push the whole folder to GitHub afterwards.
+<base_url> is the public address of the site, with no trailing slash. If you later
+move to a custom domain, run this again with the new address and bump REPO_VERSION.
+
+Creates/updates ./zips, ./index.html and a root copy of the repository zip.
+Commit and push the whole folder afterwards.
 """
+import glob
 import hashlib
 import os
 import re
+import shutil
 import sys
 import zipfile
 import xml.etree.ElementTree as ET
@@ -19,7 +24,7 @@ SRC = os.path.join(HERE, "addons-src")
 OUT = os.path.join(HERE, "zips")
 
 REPO_ID = "repository.suggestsearch"
-REPO_VERSION = "1.0.0"   # bump this only if you change the repository add-on itself
+REPO_VERSION = "1.0.0"   # bump when you change the repository add-on (e.g. new base URL)
 
 REPO_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addon id="%(id)s" name="Ethan's Repo" version="%(version)s" provider-name="@USER@">
@@ -41,6 +46,19 @@ REPO_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 </addon>
 """
 
+INDEX_HTML = """<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Ethan's Repo</title></head>
+<body>
+<h1>Ethan's Repo</h1>
+<p>Kodi: add this address as a file manager source, then Add-ons &rarr; Install from zip file.</p>
+<pre>
+<a href="%(zip)s">%(zip)s</a>
+</pre>
+</body>
+</html>
+"""
+
 
 def write(path, text):
     with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -48,13 +66,12 @@ def write(path, text):
 
 
 def main():
-    if len(sys.argv) < 3:
+    if len(sys.argv) < 2:
         sys.exit(__doc__)
-    user, repo = sys.argv[1], sys.argv[2]
-    branch = sys.argv[3] if len(sys.argv) > 3 else "main"
-    base = "https://raw.githubusercontent.com/%s/%s/%s" % (user, repo, branch)
+    base = sys.argv[1].rstrip("/")
+    user = sys.argv[2] if len(sys.argv) > 2 else "ethanpc1"
 
-    # 1. (re)generate the repository add-on that points at this GitHub repo
+    # 1. (re)generate the repository add-on that points at this site
     repo_dir = os.path.join(SRC, REPO_ID)
     os.makedirs(repo_dir, exist_ok=True)
     write(os.path.join(repo_dir, "addon.xml"),
@@ -92,9 +109,15 @@ def main():
     # 3. addons.xml + checksum
     addons_xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<addons>\n%s\n</addons>\n' % "\n".join(entries)
     write(os.path.join(OUT, "addons.xml"), addons_xml)
-    md5 = hashlib.md5(addons_xml.encode("utf-8")).hexdigest()
-    write(os.path.join(OUT, "addons.xml.md5"), md5)
-    print("done. repository zip: zips/%s/%s-%s.zip" % (REPO_ID, REPO_ID, REPO_VERSION))
+    write(os.path.join(OUT, "addons.xml.md5"), hashlib.md5(addons_xml.encode("utf-8")).hexdigest())
+
+    # 4. browsable front page: root copy of the repository zip + index.html
+    for old in glob.glob(os.path.join(HERE, REPO_ID + "-*.zip")):
+        os.remove(old)
+    repo_zip = "%s-%s.zip" % (REPO_ID, REPO_VERSION)
+    shutil.copy(os.path.join(OUT, REPO_ID, repo_zip), os.path.join(HERE, repo_zip))
+    write(os.path.join(HERE, "index.html"), INDEX_HTML % {"zip": repo_zip})
+    print("done. site address: %s/" % base)
 
 
 if __name__ == "__main__":
