@@ -46,18 +46,21 @@ REPO_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 </addon>
 """
 
-INDEX_HTML = """<!DOCTYPE html>
+ROOT_INDEX = """<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">
 <html>
-<head><meta charset="utf-8"><title>Ethan's Repo</title></head>
-<body>
-<h1>Ethan's Repo</h1>
-<p>Kodi: add this address as a file manager source, then Add-ons &rarr; Install from zip file.</p>
-<pre>
+ <head>
+  <title>Index of /</title>
+ </head>
+ <body>
+<h1>Index of /</h1>
+<pre><a href="repo/">repo/</a>
 <a href="%(zip)s">%(zip)s</a>
 </pre>
-</body>
-</html>
+</body></html>
 """
+
+# the minimal one-link page that most Kodi GitHub repositories serve from /repo/
+REPO_INDEX = '<a href="%(zip)s">%(zip)s</a>\n'
 
 
 def write(path, text):
@@ -111,13 +114,17 @@ def main():
     write(os.path.join(OUT, "addons.xml"), addons_xml)
     write(os.path.join(OUT, "addons.xml.md5"), hashlib.md5(addons_xml.encode("utf-8")).hexdigest())
 
-    # 4. browsable front page: root copy of the repository zip + index.html
-    for old in glob.glob(os.path.join(HERE, REPO_ID + "-*.zip")):
-        os.remove(old)
+    # 4. browsable pages: a copy of the repository zip in the site root and in /repo/
     repo_zip = "%s-%s.zip" % (REPO_ID, REPO_VERSION)
-    shutil.copy(os.path.join(OUT, REPO_ID, repo_zip), os.path.join(HERE, repo_zip))
-    write(os.path.join(HERE, "index.html"), INDEX_HTML % {"zip": repo_zip})
-    print("done. site address: %s/" % base)
+    site_repo = os.path.join(HERE, "repo")
+    os.makedirs(site_repo, exist_ok=True)
+    for folder in (HERE, site_repo):
+        for old in glob.glob(os.path.join(folder, REPO_ID + "-*.zip")):
+            os.remove(old)
+        shutil.copy(os.path.join(OUT, REPO_ID, repo_zip), os.path.join(folder, repo_zip))
+    write(os.path.join(HERE, "index.html"), ROOT_INDEX % {"zip": repo_zip})
+    write(os.path.join(site_repo, "index.html"), REPO_INDEX % {"zip": repo_zip})
+    print("done. Kodi source addresses to try: %s/  or  %s/repo/" % (base, base))
 
 
 if __name__ == "__main__":
